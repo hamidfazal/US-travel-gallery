@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My US Visit - Photo Gallery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --surface: #1a1a1a;
+            --text: #f0f0f0;
+            --text-muted: #888;
+            --accent: #e8c547;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .hero {
+            position: relative;
+            height: 60vh;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://images.unsplash.com/photo-1485738422979-f5c462d49f74?w=1920&q=80') center/cover;
+            opacity: 0.15;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff 0%, #e8c547 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .gallery-section {
+            padding: 4rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .gallery-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .gallery-header p {
+            color: var(--text-muted);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--surface);
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
+            aspect-ratio: 4/3;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-item .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 2rem 1.5rem 1.5rem;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gallery-item:hover .overlay {
+            opacity: 1;
+        }
+
+        .gallery-item .overlay span {
+            font-size: 0.85rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-size: 2.5rem;
+            color: #fff;
+            cursor: pointer;
+            background: none;
+            border: none;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .lightbox-close:hover {
+            opacity: 1;
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 3rem;
+            color: #fff;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .lightbox-nav:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .lightbox-prev { left: 2rem; }
+        .lightbox-next { right: 2rem; }
+
+        .lightbox-counter {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+            border-top: 1px solid #222;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .gallery-item img {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .gallery-item img.loaded {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1rem;
+            }
+            .hero-stats {
+                gap: 1.5rem;
+            }
+            .lightbox-nav {
+                width: 45px;
+                height: 45px;
+                font-size: 2rem;
+            }
+            .lightbox-prev { left: 1rem; }
+            .lightbox-next { right: 1rem; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>My US Visit</h1>
+            <p>A Visual Journey Across America</p>
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-number">33</div>
+                    <div class="stat-label">Photos</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">Years</div>
+                    <div class="stat-label">Spanning</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">∞</div>
+                    <div class="stat-label">Memories</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="gallery-section">
+        <div class="gallery-header">
+            <h2>Photo Gallery</h2>
+            <p>Click any photo to view it in full size</p>
+        </div>
+        <div class="gallery" id="gallery">
+            <div class="gallery-item" onclick="openLightbox(0)">
+                <img src="https://i.ibb.co/Y7fnGrGH/53455.jpg" alt="US Visit Photo 1" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 1</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(1)">
+                <img src="https://i.ibb.co/ksNkKsCY/53456.jpg" alt="US Visit Photo 2" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 2</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(2)">
+                <img src="https://i.ibb.co/j25zJVf/53457.jpg" alt="US Visit Photo 3" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 3</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(3)">
+                <img src="https://i.ibb.co/35yrscxN/53458.jpg" alt="US Visit Photo 4" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 4</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(4)">
+                <img src="https://i.ibb.co/JjQZb0rC/53459.jpg" alt="US Visit Photo 5" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 5</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(5)">
+                <img src="https://i.ibb.co/3yLnkghM/53460.jpg" alt="US Visit Photo 6" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 6</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(6)">
+                <img src="https://i.ibb.co/VKdgMQn/53462.jpg" alt="US Visit Photo 7" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 7</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(7)">
+                <img src="https://i.ibb.co/8nD8XYvq/53464.jpg" alt="US Visit Photo 8" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 8</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(8)">
+                <img src="https://i.ibb.co/zHVG2YKc/53465.jpg" alt="US Visit Photo 9" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 9</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(9)">
+                <img src="https://i.ibb.co/3GFWLPL/53466-1.jpg" alt="US Visit Photo 10" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 10</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(10)">
+                <img src="https://i.ibb.co/tMzjMqL6/53467.jpg" alt="US Visit Photo 11" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 11</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(11)">
+                <img src="https://i.ibb.co/2YmsFhDR/53468.jpg" alt="US Visit Photo 12" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 12</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(12)">
+                <img src="https://i.ibb.co/N21KBK7m/53469.jpg" alt="US Visit Photo 13" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 13</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(13)">
+                <img src="https://i.ibb.co/WNYVWnTj/53470.jpg" alt="US Visit Photo 14" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 14</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(14)">
+                <img src="https://i.ibb.co/8gfyrjB7/53471.jpg" alt="US Visit Photo 15" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 15</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(15)">
+                <img src="https://i.ibb.co/9kqgYVrs/53472.jpg" alt="US Visit Photo 16" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 16</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(16)">
+                <img src="https://i.ibb.co/jkNrzmsf/53473.jpg" alt="US Visit Photo 17" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 17</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(17)">
+                <img src="https://i.ibb.co/0j2h1V2M/53474.jpg" alt="US Visit Photo 18" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 18</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(18)">
+                <img src="https://i.ibb.co/mVKsfKSt/53475.jpg" alt="US Visit Photo 19" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 19</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(19)">
+                <img src="https://i.ibb.co/j953gMQt/53476.jpg" alt="US Visit Photo 20" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 20</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(20)">
+                <img src="https://i.ibb.co/TMFkfy7g/53477.jpg" alt="US Visit Photo 21" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 21</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(21)">
+                <img src="https://i.ibb.co/5hBRnR3r/53478.jpg" alt="US Visit Photo 22" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 22</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(22)">
+                <img src="https://i.ibb.co/CLYFcP0/53479.jpg" alt="US Visit Photo 23" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 23</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(23)">
+                <img src="https://i.ibb.co/m5hkR3sr/53480.jpg" alt="US Visit Photo 24" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 24</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(24)">
+                <img src="https://i.ibb.co/rK3q0xP8/53481.jpg" alt="US Visit Photo 25" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 25</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(25)">
+                <img src="https://i.ibb.co/s9W32yLJ/53482.jpg" alt="US Visit Photo 26" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 26</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(26)">
+                <img src="https://i.ibb.co/ymLpt0N0/64032.jpg" alt="US Visit Photo 27" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 27</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(27)">
+                <img src="https://i.ibb.co/21GY1x7m/64033.jpg" alt="US Visit Photo 28" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 28</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(28)">
+                <img src="https://i.ibb.co/tPvsjPSD/64034.jpg" alt="US Visit Photo 29" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 29</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(29)">
+                <img src="https://i.ibb.co/0j7rsqRg/64035.jpg" alt="US Visit Photo 30" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 30</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(30)">
+                <img src="https://i.ibb.co/S4vChHc5/64036.jpg" alt="US Visit Photo 31" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 31</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(31)">
+                <img src="https://i.ibb.co/tM21VZkn/64037.jpg" alt="US Visit Photo 32" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 32</span>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox(32)">
+                <img src="https://i.ibb.co/BHYGQ3Rn/64083.jpg" alt="US Visit Photo 33" loading="lazy" onload="this.classList.add('loaded')">
+                <div class="overlay">
+                    <span>Photo 33</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+        <button class="lightbox-close" onclick="closeLightbox(event)">&times;</button>
+        <button class="lightbox-nav lightbox-prev" onclick="prevImage(event)">&#8249;</button>
+        <button class="lightbox-nav lightbox-next" onclick="nextImage(event)">&#8250;</button>
+        <img id="lightbox-img" src="" alt="">
+        <div class="lightbox-counter" id="lightbox-counter"></div>
+    </div>
+
+    <footer>
+        <p>Made with ❤️ for GitHub Pages &middot; <a href="https://github.com">View on GitHub</a></p>
+    </footer>
+
+    <script>
+        const images = [
+            "https://i.ibb.co/Y7fnGrGH/53455.jpg",
+            "https://i.ibb.co/ksNkKsCY/53456.jpg",
+            "https://i.ibb.co/j25zJVf/53457.jpg",
+            "https://i.ibb.co/35yrscxN/53458.jpg",
+            "https://i.ibb.co/JjQZb0rC/53459.jpg",
+            "https://i.ibb.co/3yLnkghM/53460.jpg",
+            "https://i.ibb.co/VKdgMQn/53462.jpg",
+            "https://i.ibb.co/8nD8XYvq/53464.jpg",
+            "https://i.ibb.co/zHVG2YKc/53465.jpg",
+            "https://i.ibb.co/3GFWLPL/53466-1.jpg",
+            "https://i.ibb.co/tMzjMqL6/53467.jpg",
+            "https://i.ibb.co/2YmsFhDR/53468.jpg",
+            "https://i.ibb.co/N21KBK7m/53469.jpg",
+            "https://i.ibb.co/WNYVWnTj/53470.jpg",
+            "https://i.ibb.co/8gfyrjB7/53471.jpg",
+            "https://i.ibb.co/9kqgYVrs/53472.jpg",
+            "https://i.ibb.co/jkNrzmsf/53473.jpg",
+            "https://i.ibb.co/0j2h1V2M/53474.jpg",
+            "https://i.ibb.co/mVKsfKSt/53475.jpg",
+            "https://i.ibb.co/j953gMQt/53476.jpg",
+            "https://i.ibb.co/TMFkfy7g/53477.jpg",
+            "https://i.ibb.co/5hBRnR3r/53478.jpg",
+            "https://i.ibb.co/CLYFcP0/53479.jpg",
+            "https://i.ibb.co/m5hkR3sr/53480.jpg",
+            "https://i.ibb.co/rK3q0xP8/53481.jpg",
+            "https://i.ibb.co/s9W32yLJ/53482.jpg",
+            "https://i.ibb.co/ymLpt0N0/64032.jpg",
+            "https://i.ibb.co/21GY1x7m/64033.jpg",
+            "https://i.ibb.co/tPvsjPSD/64034.jpg",
+            "https://i.ibb.co/0j7rsqRg/64035.jpg",
+            "https://i.ibb.co/S4vChHc5/64036.jpg",
+            "https://i.ibb.co/tM21VZkn/64037.jpg",
+            "https://i.ibb.co/BHYGQ3Rn/64083.jpg"
+        ];
+
+        let currentIndex = 0;
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCounter = document.getElementById('lightbox-counter');
+
+        function openLightbox(index) {
+            currentIndex = index;
+            updateLightbox();
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox(event) {
+            if (event.target === lightbox || event.target.classList.contains('lightbox-close')) {
+                lightbox.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function updateLightbox() {
+            lightboxImg.src = images[currentIndex];
+            lightboxCounter.textContent = `${currentIndex + 1} / ${images.length}`;
+        }
+
+        function nextImage(event) {
+            event.stopPropagation();
+            currentIndex = (currentIndex + 1) % images.length;
+            updateLightbox();
+        }
+
+        function prevImage(event) {
+            event.stopPropagation();
+            currentIndex = (currentIndex - 1 + images.length) % images.length;
+            updateLightbox();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'Escape') {
+                lightbox.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+            if (e.key === 'ArrowRight') {
+                currentIndex = (currentIndex + 1) % images.length;
+                updateLightbox();
+            }
+            if (e.key === 'ArrowLeft') {
+                currentIndex = (currentIndex - 1 + images.length) % images.length;
+                updateLightbox();
+            }
+        });
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        lightbox.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        lightbox.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    currentIndex = (currentIndex + 1) % images.length;
+                } else {
+                    currentIndex = (currentIndex - 1 + images.length) % images.length;
+                }
+                updateLightbox();
+            }
+        }
+    </script>
+</body>
+</html>
